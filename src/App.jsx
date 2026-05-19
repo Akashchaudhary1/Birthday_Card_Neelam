@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 
-const BIRTHDAY_DATE = new Date("2026-05-26T00:00:00");
+const BIRTHDAY_DATE = new Date("2026-05-25T00:00:00");
 
 function useCountdown(target) {
   const [time, setTime] = useState({ days: 0, hrs: 0, min: 0 });
@@ -41,13 +41,11 @@ function useBirthdaySong() {
     [698,0.4],[698,0.2],[659,0.6],[523,0.6],[587,0.6],[523,1.4],
   ];
 
-  const play = useCallback(() => {
-    const ctx = getCtx();
-    if (ctx.state === "suspended") ctx.resume();
-    nodesRef.current.forEach(n => { try { n.stop(); } catch(e) {} });
-    nodesRef.current = [];
+  const loopRef = useRef(null);
+
+  const playOnce = useCallback((ctx, startTime) => {
     const BPM = 100, beat = 60 / BPM;
-    let t = ctx.currentTime + 0.05;
+    let t = startTime;
     NOTES.forEach(([freq, dur]) => {
       if (freq === 0) { t += dur * beat; return; }
       const osc = ctx.createOscillator();
@@ -56,19 +54,37 @@ function useBirthdaySong() {
       osc.type = "sine";
       osc.frequency.setValueAtTime(freq, t);
       gain.gain.setValueAtTime(0, t);
-      gain.gain.linearRampToValueAtTime(0.35, t + 0.02);
-      gain.gain.setValueAtTime(0.35, t + dur * beat - 0.05);
+      gain.gain.linearRampToValueAtTime(0.32, t + 0.02);
+      gain.gain.setValueAtTime(0.32, t + dur * beat - 0.05);
       gain.gain.linearRampToValueAtTime(0, t + dur * beat);
       osc.start(t); osc.stop(t + dur * beat + 0.01);
       nodesRef.current.push(osc);
       t += dur * beat;
     });
-    setPlaying(true);
-    const totalDur = NOTES.reduce((s,[,d]) => s + d, 0) * beat * 1000 + 200;
-    setTimeout(() => setPlaying(false), totalDur);
+    return NOTES.reduce((s,[,d]) => s + d, 0) * beat;
   }, []);
 
+  const play = useCallback(() => {
+    const ctx = getCtx();
+    if (ctx.state === "suspended") ctx.resume();
+    nodesRef.current.forEach(n => { try { n.stop(); } catch(e) {} });
+    nodesRef.current = [];
+    if (loopRef.current) clearTimeout(loopRef.current);
+
+    const scheduleLoop = (startTime) => {
+      const dur = playOnce(ctx, startTime);
+      loopRef.current = setTimeout(() => {
+        nodesRef.current = [];
+        scheduleLoop(ctx.currentTime + 0.05);
+      }, dur * 1000 - 200);
+    };
+
+    scheduleLoop(ctx.currentTime + 0.05);
+    setPlaying(true);
+  }, [playOnce]);
+
   const stop = useCallback(() => {
+    if (loopRef.current) clearTimeout(loopRef.current);
     nodesRef.current.forEach(n => { try { n.stop(); } catch(e) {} });
     nodesRef.current = [];
     setPlaying(false);
@@ -288,14 +304,17 @@ function ScreenBalloons({ onNext }) {
     "You light up every room! 💙",
     "You are SO special! 💖",
   ];
+  // nextToPop tracks which balloon should be popped next (sequential)
+  const [nextToPop, setNextToPop] = useState(0);
   const [popped, setPopped] = useState([false,false,false,false]);
-  const [shownMsg, setShownMsg] = useState(null);
+  const [activeMsg, setActiveMsg] = useState(null);
 
   const pop = i => {
-    if (popped[i]) return;
-    const next = [...popped]; next[i] = true; setPopped(next);
-    setShownMsg(msgs[i]);
-    setTimeout(() => setShownMsg(null), 2000);
+    if (i !== nextToPop || popped[i]) return;
+    const newPopped = [...popped]; newPopped[i] = true; setPopped(newPopped);
+    setActiveMsg({ text: msgs[i], color: colors[i] });
+    setNextToPop(i + 1);
+    setTimeout(() => setActiveMsg(null), 2200);
   };
 
   return (
@@ -303,48 +322,61 @@ function ScreenBalloons({ onNext }) {
       <Lights />
       <div style={{ flex:1 }} />
 
-      {shownMsg && (
+      {activeMsg && (
         <div style={{
-          position:"absolute", top:"clamp(60px,14vh,110px)", left:0, right:0,
+          position:"absolute", top:"clamp(55px,12vh,100px)", left:0, right:0,
           textAlign:"center", zIndex:10,
           color:"#fff", fontWeight:700,
-          fontSize:"clamp(15px,4.5vw,20px)",
-          background:"linear-gradient(135deg,#ec489988,#8b5cf688)",
-          backdropFilter:"blur(8px)",
-          margin:"0 clamp(16px,5vw,40px)",
-          padding:"12px 20px", borderRadius:16,
-          animation:"fadeIn .3s ease",
-        }}>{shownMsg}</div>
+          fontSize:"clamp(14px,4.2vw,19px)",
+          background: activeMsg.color + "cc",
+          backdropFilter:"blur(10px)",
+          margin:"0 clamp(12px,4vw,36px)",
+          padding:"14px 20px", borderRadius:18,
+          animation:"fadeInDown .35s ease",
+          boxShadow:"0 4px 20px #00000044",
+        }}>{activeMsg.text}</div>
       )}
 
       <div style={{ display:"flex", alignItems:"flex-end", justifyContent:"center", gap:"clamp(10px,3vw,20px)", padding:"0 clamp(10px,4vw,20px)", minHeight:"clamp(160px,30vh,240px)", flexShrink:0 }}>
-        {words.map((w,i) => (
-          <div key={i} style={{ display:"flex", flexDirection:"column", alignItems:"center", cursor:"pointer" }} onClick={() => pop(i)}>
-            {popped[i]
-              ? <div style={{ fontSize:"clamp(22px,7vw,36px)", animation:"popAnim .3s ease" }}>💥</div>
-              : (
-                <div style={{
-                  width:"clamp(55px,16vw,78px)", height:"clamp(65px,19vw,92px)",
-                  borderRadius:"50% 50% 50% 50% / 60% 60% 40% 40%",
-                  background: colors[i],
-                  boxShadow:`0 0 20px ${colors[i]}88`,
-                  display:"flex", alignItems:"center", justifyContent:"center",
-                  transition:"transform .15s",
-                }}>
-                  <span style={{ color:"#fff", fontWeight:700, fontSize:"clamp(11px,3vw,14px)" }}>{w}</span>
-                </div>
-              )
-            }
-            {!popped[i] && <div style={{ width:1, height:"clamp(40px,8vh,65px)", background:"#ffffff44" }} />}
-          </div>
-        ))}
+        {words.map((w,i) => {
+          const isNext = i === nextToPop;
+          const isPopped = popped[i];
+          const isFuture = i > nextToPop;
+          return (
+            <div key={i} style={{ display:"flex", flexDirection:"column", alignItems:"center", cursor: isNext ? "pointer" : "default", opacity: isFuture ? 0.45 : 1, transition:"opacity .4s" }}
+              onClick={() => pop(i)}>
+              {isPopped
+                ? <div style={{ fontSize:"clamp(22px,7vw,36px)", animation:"popAnim .4s ease" }}>💥</div>
+                : (
+                  <div style={{
+                    width:"clamp(55px,16vw,78px)", height:"clamp(65px,19vw,92px)",
+                    borderRadius:"50% 50% 50% 50% / 60% 60% 40% 40%",
+                    background: colors[i],
+                    boxShadow: isNext ? `0 0 28px ${colors[i]}cc` : `0 0 12px ${colors[i]}55`,
+                    display:"flex", alignItems:"center", justifyContent:"center",
+                    transition:"all .3s",
+                    animation: isNext ? "balloonBounce 1s ease-in-out infinite alternate" : "none",
+                  }}>
+                    <span style={{ color:"#fff", fontWeight:700, fontSize:"clamp(11px,3vw,14px)" }}>{w}</span>
+                  </div>
+                )
+              }
+              {!isPopped && <div style={{ width:1, height:"clamp(40px,8vh,65px)", background:"#ffffff44" }} />}
+            </div>
+          );
+        })}
       </div>
+
+      <p style={{ textAlign:"center", color:"#ffffff66", fontSize:"clamp(11px,3vw,13px)", margin:"8px 0 4px" }}>
+        {nextToPop < 4 ? `Tap the glowing balloon! (${4 - nextToPop} left)` : "All popped! 🎉"}
+      </p>
 
       <div style={{ flex:1 }} />
       <Btn onClick={onNext}>Next →</Btn>
       <style>{`
-        @keyframes popAnim{0%{transform:scale(0.5)}100%{transform:scale(1.2)}}
-        @keyframes fadeIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes popAnim{0%{transform:scale(0.5)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+        @keyframes fadeInDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes balloonBounce{from{transform:translateY(0)}to{transform:translateY(-10px)}}
       `}</style>
     </div>
   );
@@ -413,7 +445,7 @@ function ScreenEnvelope({ onNext }) {
   );
 }
 
-function ScreenLetter() {
+function ScreenLetter({ onNext }) {
   return (
     <div style={{ ...S.screen, overflowY:"auto" }}>
       <Particles count={25} />
@@ -442,6 +474,164 @@ function ScreenLetter() {
         <p><strong>Your Special Someone 💝</strong></p>
         <div style={{ fontSize:"clamp(34px,10vw,52px)", marginTop:8 }}>🐰🐰</div>
       </div>
+      <div style={{ flex:1 }} />
+      <button style={{
+        margin:"0 clamp(12px,4vw,28px) clamp(16px,3vh,32px)",
+        padding:"clamp(12px,2vh,18px) clamp(18px,5vw,28px)",
+        borderRadius:50, border:"none",
+        background:"linear-gradient(135deg,#ec4899,#8b5cf6)",
+        color:"#fff", fontWeight:700, fontSize:"clamp(14px,4vw,17px)",
+        cursor:"pointer", boxShadow:"0 4px 24px #ec489966",
+      }} onClick={onNext}>Do you want your gift? 🎁</button>
+    </div>
+  );
+}
+
+// ── Gift Question screen ─────────────────────────────────────────────
+function ScreenGiftQuestion({ onNext }) {
+  const [yesCount, setYesCount] = useState(0);
+  const [yesPos, setYesPos] = useState({ x: 0, y: 0 });
+  const [noCount, setNoCount] = useState(0);
+  const [noPos, setNoPos] = useState({ x: 0, y: 0 });
+  const [missed, setMissed] = useState(false);
+  const [yesMissed, setYesMissed] = useState(false);
+
+  const handleYes = () => {
+    const count = yesCount + 1;
+    setYesCount(count);
+    if (count >= 5) {
+      onNext();
+      return;
+    }
+    setYesPos({
+      x: (Math.random() - 0.5) * 200,
+      y: (Math.random() - 0.5) * 140,
+    });
+  };
+
+  const handleNo = () => {
+    const count = noCount + 1;
+    setNoCount(count);
+    if (count >= 6) { setMissed(true); return; }
+    setNoPos({
+      x: (Math.random() - 0.5) * 200,
+      y: (Math.random() - 0.5) * 140,
+    });
+  };
+
+  const yesMessages = ["Idhar aao! 😄","Pakad lo! 🎯","Almost! 💚","Ek aur baar! 😜","Last chance... 🫣"];
+  const noMessages  = ["Nahi nahi! 😂","Bhaag gaya! 🙈","Itni der se... 😅","Haha pakad lo! 😜","Last chance! 🫣"];
+
+  return (
+    <div style={{ ...S.screen, overflowY:"hidden" }}>
+      <Particles count={20} />
+      <div style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"0 24px", gap:"clamp(18px,4vh,32px)", position:"relative", zIndex:1 }}>
+        <div style={{ fontSize:"clamp(52px,16vw,80px)" }}>🎁</div>
+        <p style={{ ...S.bodyText, textAlign:"center", fontSize:"clamp(17px,5vw,22px)", margin:0 }}>
+          Do you want your gift?
+        </p>
+        <p style={{ color:"#ffffff66", fontSize:"clamp(12px,3.5vw,14px)", margin:0, textAlign:"center" }}>
+          {yesCount > 0 && !missed ? yesMessages[Math.min(yesCount-1, 4)] :
+           noCount > 0 && !missed ? noMessages[Math.min(noCount-1, 4)] : "Choose wisely... 👀"}
+        </p>
+
+        {/* Button arena */}
+        <div style={{ position:"relative", width:"100%", height:180, overflow:"visible" }}>
+          {/* YES button */}
+          {!yesMissed && (
+            <button onClick={handleYes} style={{
+              position:"absolute",
+              left:"50%", top:"50%",
+              transform:`translate(calc(-70% + ${yesPos.x}px), calc(-50% + ${yesPos.y}px))`,
+              transition:"transform 0.28s cubic-bezier(.17,.67,.35,1.3)",
+              padding:"14px 36px", borderRadius:50, border:"none",
+              background:"linear-gradient(135deg,#22c55e,#16a34a)",
+              color:"#fff", fontWeight:700, fontSize:"clamp(15px,4.5vw,18px)",
+              cursor:"pointer", boxShadow:"0 4px 22px #22c55e77",
+              whiteSpace:"nowrap", zIndex:4,
+            }}>Yes! 🎉</button>
+          )}
+
+          {/* NO button */}
+          {!missed ? (
+            <button onClick={handleNo} style={{
+              position:"absolute",
+              left:"50%", top:"50%",
+              transform:`translate(calc(10% + ${noPos.x}px), calc(-50% + ${noPos.y}px))`,
+              transition:"transform 0.28s cubic-bezier(.17,.67,.35,1.3)",
+              padding:"14px 28px", borderRadius:50, border:"2px solid #ffffff44",
+              background:"transparent", color:"#ffffff99",
+              fontWeight:600, fontSize:"clamp(13px,4vw,16px)",
+              cursor:"pointer", whiteSpace:"nowrap", zIndex:4,
+            }}>No</button>
+          ) : (
+            <p style={{
+              position:"absolute", left:"50%", top:"60%",
+              transform:"translate(calc(10% + 0px), -50%)",
+              color:"#ffffff55", fontSize:"clamp(11px,3vw,13px)",
+              fontStyle:"italic", whiteSpace:"nowrap",
+            }}>You miss the golden opportunity 🥲</p>
+          )}
+        </div>
+      </div>
+      <style>{`
+        @keyframes fadeInDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+      `}</style>
+    </div>
+  );
+}
+
+// ── Gift boxes screen ─────────────────────────────────────────────
+function ScreenGifts() {
+  const [opened, setOpened] = useState([false, false, false, false]);
+  const gifts = [
+    { emoji:"🗺️", title:"Nepal Trip ✈️", desc:"Silver wish — your dream trip to Nepal! Mountains, monasteries, magic. 🏔️", color:"#60a5fa", glow:"#3b82f6" },
+    { emoji:"👑", title:"Golden Memory", desc:"A golden keepsake of our most precious moments together. 💛", color:"#fbbf24", glow:"#f59e0b" },
+    { emoji:"💎", title:"Special Surprise", desc:"Something truly unique, handpicked just for you with all my love. 💝", color:"#c084fc", glow:"#9333ea" },
+    { emoji:"🌸", title:"Endless Love", desc:"My promise — to celebrate you every single day, not just today. 🌹", color:"#f472b6", glow:"#ec4899" },
+  ];
+
+  return (
+    <div style={{ ...S.screen, overflowY:"auto" }}>
+      <Particles count={30} />
+      <div style={{ position:"relative", zIndex:1, padding:"clamp(20px,4vh,32px) clamp(14px,4vw,24px) clamp(24px,4vh,36px)" }}>
+        <p style={{ ...S.bodyText, textAlign:"center", fontSize:"clamp(16px,4.5vw,20px)", marginBottom:"clamp(14px,3vh,24px)" }}>
+          🎁 Tap each box to unwrap!
+        </p>
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"clamp(10px,3vw,16px)" }}>
+          {gifts.map((g, i) => (
+            <div key={i} onClick={() => { if(!opened[i]){ const n=[...opened]; n[i]=true; setOpened(n); }}}
+              style={{
+                borderRadius:20,
+                border:`2px solid ${opened[i] ? g.color : g.color+"55"}`,
+                background: opened[i] ? `linear-gradient(135deg,${g.color}22,${g.glow}11)` : "#ffffff0d",
+                padding:"clamp(14px,3vw,20px) clamp(10px,2.5vw,16px)",
+                textAlign:"center",
+                cursor: opened[i] ? "default" : "pointer",
+                boxShadow: opened[i] ? `0 0 24px ${g.glow}66` : "none",
+                transition:"all .4s",
+                animation: !opened[i] ? `giftWiggle 2s ${i*0.45}s ease-in-out infinite` : "none",
+                minHeight:"clamp(120px,22vw,160px)",
+                display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center",
+              }}>
+              <div style={{ fontSize:"clamp(30px,10vw,46px)", marginBottom:6 }}>
+                {opened[i] ? g.emoji : "🎁"}
+              </div>
+              {opened[i] ? (
+                <>
+                  <p style={{ color:g.color, fontWeight:700, fontSize:"clamp(12px,3.5vw,14px)", margin:"0 0 6px" }}>{g.title}</p>
+                  <p style={{ color:"#ffffffcc", fontSize:"clamp(10px,2.8vw,12px)", lineHeight:1.5, margin:0 }}>{g.desc}</p>
+                </>
+              ) : (
+                <p style={{ color:"#ffffff55", fontSize:"clamp(11px,3vw,12px)", margin:0 }}>Tap to open ✨</p>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+      <style>{`
+        @keyframes giftWiggle{0%,100%{transform:rotate(0deg)}20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(2deg)}}
+      `}</style>
     </div>
   );
 }
@@ -508,13 +698,25 @@ const SCREENS = [
   ScreenCutCake,
   ScreenEnvelope,
   ScreenLetter,
+  ScreenGiftQuestion,
+  ScreenGifts,
 ];
 
 export default function App() {
   const [screen, setScreen] = useState(0);
-  const next = () => setScreen(s => Math.min(s + 1, SCREENS.length - 1));
-  const Screen = SCREENS[screen];
   const { play, stop, playing } = useBirthdaySong();
+  const startedRef = useRef(false);
+
+  const next = () => {
+    // Auto-start song on first interaction
+    if (!startedRef.current) {
+      startedRef.current = true;
+      play();
+    }
+    setScreen(s => Math.min(s + 1, SCREENS.length - 1));
+  };
+
+  const Screen = SCREENS[screen];
 
   return (
     <div style={{
