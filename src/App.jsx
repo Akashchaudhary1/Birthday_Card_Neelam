@@ -203,7 +203,7 @@ function Btn({ onClick, children, style={} }) {
   );
 }
 
-// ── Screens ──────────────────────────────────────────────────────
+// ── Screens with Romantic Words for Neelam Chaudhary ───────────────────
 
 function ScreenCountdown({ onNext }) {
   const time = useCountdown(BIRTHDAY_DATE);
@@ -211,10 +211,10 @@ function ScreenCountdown({ onNext }) {
     <div style={S.screen}>
       <div style={{ flex:1 }} />
       <div style={{ textAlign:"center", padding:"0 clamp(16px,6vw,40px)" }}>
-        <p style={S.label}>SOMEONE CRAFTED SOMETHING MAGICAL FOR</p>
+        <p style={S.label}>MY HEART COUNT EVERY MOMENT UNTIL I CELEBRATE YOU</p>
         <h1 style={S.name}>Neelam<br/>Chaudhary</h1>
         <div style={{ width:60, height:2, background:"#ffffff44", margin:"clamp(14px,3vh,26px) auto" }} />
-        <p style={{ ...S.label, marginBottom:"clamp(10px,2vh,18px)" }}>THE MAGIC BEGINS IN</p>
+        <p style={{ ...S.label, marginBottom:"clamp(10px,2vh,18px)" }}>THE MAGIC OF YOUR LOVE BEGINS IN</p>
         <div style={{ display:"flex", gap:"clamp(6px,2vw,14px)", justifyContent:"center", alignItems:"flex-start" }}>
           {[["DAYS", time.days],["HRS", time.hrs],["MIN", time.min]].map(([l,v],i) => (
             <div key={i} style={{ textAlign:"center" }}>
@@ -238,8 +238,8 @@ function ScreenBond({ onNext }) {
       <div style={{ textAlign:"center", padding:"0 clamp(16px,6vw,40px)" }}>
         <Bunny size={80} />
         <p style={{ ...S.bodyText, marginTop:"clamp(16px,3vh,28px)" }}>
-          Our bond in three words —<br/>
-          <strong style={{ color:"#f9a8d4" }}>Sweet, Loyal &amp; My Rock</strong>
+          Our story in three heartbeats —<br/>
+          <strong style={{ color:"#f9a8d4" }}>Sweet like honey, Loyal like the moon, &amp; My Forever Rock</strong>
         </p>
       </div>
       <div style={{ flex:1 }} />
@@ -256,7 +256,7 @@ function ScreenHappyBirthday({ onNext }) {
       <div style={{ textAlign:"center", padding:"0 clamp(16px,6vw,40px)" }}>
         <div style={{ fontSize:"clamp(60px,18vw,100px)", lineHeight:1 }}>🎉</div>
         <p style={{ ...S.bodyText, marginTop:"clamp(14px,3vh,24px)", fontSize:"clamp(18px,5.5vw,26px)" }}>
-          Happy Birthday,<br/>
+          Happy Birthday, My Love<br/>
           <span style={{ color:"#f9a8d4", fontStyle:"italic" }}>Neelam Chaudhary!</span>
         </p>
       </div>
@@ -274,7 +274,7 @@ function ScreenSpecial({ onNext }) {
       <div style={{ textAlign:"center", padding:"0 clamp(16px,6vw,40px)" }}>
         <Bunny size={80} />
         <p style={{ ...S.bodyText, marginTop:"clamp(14px,3vh,24px)" }}>
-          I made something special<br/>just for you...
+          I built something magical from my soul<br/>just for you, my queen...
         </p>
       </div>
       <div style={{ flex:1 }} />
@@ -288,7 +288,7 @@ function ScreenLights({ onNext }) {
   return (
     <div style={S.screen}>
       <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center" }}>
-        <p style={{ ...S.bodyText, textAlign:"center", padding:"0 24px" }}>Let's Celebrate! 🎊</p>
+        <p style={{ ...S.bodyText, textAlign:"center", padding:"0 24px" }}>Let's Celebrate the Light of My Life! 🎊</p>
       </div>
       <Btn onClick={onNext}>Turn On the Lights 💡</Btn>
     </div>
@@ -299,12 +299,11 @@ function ScreenBalloons({ onNext }) {
   const words = ["You", "are", "so", "special!"];
   const colors = ["#8b5cf6","#4ade80","#60a5fa","#f472b6"];
   const msgs = [
-    "You are one of a kind! 💜",
-    "You make everything better! 💚",
-    "You light up every room! 💙",
-    "You are SO special! 💖",
+    "You are the only one my heart beats for! 💜",
+    "You make every sunrise better, my love! 💚",
+    "You light up my entire world, every room! 💙",
+    "You are SO special — my everything! 💖",
   ];
-  // nextToPop tracks which balloon should be popped next (sequential)
   const [nextToPop, setNextToPop] = useState(0);
   const [popped, setPopped] = useState([false,false,false,false]);
   const [activeMsg, setActiveMsg] = useState(null);
@@ -368,7 +367,7 @@ function ScreenBalloons({ onNext }) {
       </div>
 
       <p style={{ textAlign:"center", color:"#ffffff66", fontSize:"clamp(11px,3vw,13px)", margin:"8px 0 4px" }}>
-        {nextToPop < 4 ? `Tap the glowing balloon! (${4 - nextToPop} left)` : "All popped! 🎉"}
+        {nextToPop < 4 ? `Tap the glowing balloon! (${4 - nextToPop} left)` : "All popped for you, my love! 🎉"}
       </p>
 
       <div style={{ flex:1 }} />
@@ -392,7 +391,7 @@ function ScreenCake({ onNext }) {
         <div style={{ fontSize:"clamp(90px,28vw,150px)", filter:"drop-shadow(0 0 30px #8b5cf655)", userSelect:"none" }}>🎂</div>
       </div>
       <Btn onClick={() => { setBlown(true); setTimeout(onNext, 700); }}>
-        {blown ? "Candles blown! 🎉" : "Blow the Candles 🕯️"}
+        {blown ? "Candles blown! Make a wish, jaan! 🎉" : "Blow the Candles & Make a Wish 🕯️"}
       </Btn>
     </div>
   );
@@ -410,7 +409,7 @@ function ScreenCutCake({ onNext }) {
         </div>
       </div>
       <Btn onClick={() => { setCut(true); setTimeout(onNext, 900); }}>
-        {cut ? "Enjoy! 🍰" : "Cut the Cake 🔪"}
+        {cut ? "Enjoy a sweet slice, my love! 🍰" : "Cut the Cake with Love 🔪"}
       </Btn>
     </div>
   );
@@ -422,7 +421,7 @@ function ScreenEnvelope({ onNext }) {
     <div style={S.screen}>
       <div style={{ flex:1 }} />
       <div style={{ textAlign:"center", padding:"0 clamp(16px,6vw,40px)" }}>
-        <p style={{ ...S.bodyText, marginBottom:"clamp(20px,4vh,36px)" }}>A Message From My Heart 💝</p>
+        <p style={{ ...S.bodyText, marginBottom:"clamp(20px,4vh,36px)" }}>A Whisper From My Heart to Yours 💝</p>
         <div
           onClick={() => { setOpen(true); setTimeout(onNext, 700); }}
           style={{
@@ -437,7 +436,7 @@ function ScreenEnvelope({ onNext }) {
         >
           {open ? "💌" : "✉️"}
         </div>
-        <p style={{ color:"#ffffff55", fontSize:"clamp(12px,3.5vw,14px)", marginTop:16 }}>Tap to open</p>
+        <p style={{ color:"#ffffff55", fontSize:"clamp(12px,3.5vw,14px)", marginTop:16 }}>Tap to open my heart</p>
       </div>
       <div style={{ flex:1 }} />
       <style>{`@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}`}</style>
@@ -463,15 +462,15 @@ function ScreenLetter({ onNext }) {
         boxShadow:"0 0 40px #c9a84c44",
         position:"relative", zIndex:1,
       }}>
-        <p><em>Dear Neelam Chaudhary,</em></p>
-        <p>Happy Birthday to someone truly special! 🎂</p>
-        <p>You are <strong>Sweet, Loyal, My rock</strong>, and I'm so grateful to have you in my life.</p>
-        <p>You bring so much warmth and sweetness into my world. Every moment with you is precious.</p>
-        <p>On your special day, I wish you all the happiness, love, and joy that you deserve. May this year bring you countless beautiful moments and wonderful memories.</p>
-        <p>Here's to celebrating you today and always! 🎉</p>
+        <p><em>My Dearest Neelam Chaudhary,</em></p>
+        <p>Happy Birthday, my beautiful wife. Every day with you feels like a celebration, but today — today the universe shines just for you. 🎂</p>
+        <p>You are the <strong>sweetest melody of my life, my unwavering anchor, and the most precious part of every morning I wake up.</strong> Loving you is the easiest, most natural thing I've ever done.</p>
+        <p>You bring so much warmth, laughter, and tenderness into my world. Every moment spent beside you is a treasure I'll hold forever. Your smile lights up my darkest days, and your love makes me the luckiest husband alive.</p>
+        <p>On your special day, I wish you endless happiness, boundless love, and every joy that your beautiful heart desires. May this year wrap you in amazing memories, success, and the feeling of being deeply cherished — because you are, every single second.</p>
+        <p>Here's to celebrating you today, tomorrow, and for all the lifetimes to come. 🎉</p>
         <br/>
-        <p>With love and best wishes,</p>
-        <p><strong>Your Special Someone 💝</strong></p>
+        <p>With all my soul and forever love,</p>
+        <p><strong>Your husband, your biggest cheerleader, yours always 💝</strong></p>
         <div style={{ fontSize:"clamp(34px,10vw,52px)", marginTop:8 }}>🐰🐰</div>
       </div>
       <div style={{ flex:1 }} />
@@ -482,7 +481,7 @@ function ScreenLetter({ onNext }) {
         background:"linear-gradient(135deg,#ec4899,#8b5cf6)",
         color:"#fff", fontWeight:700, fontSize:"clamp(14px,4vw,17px)",
         cursor:"pointer", boxShadow:"0 4px 24px #ec489966",
-      }} onClick={onNext}>Do you want your gift? 🎁</button>
+      }} onClick={onNext}>Would you like your gift, my queen? 🎁</button>
     </div>
   );
 }
@@ -519,8 +518,8 @@ function ScreenGiftQuestion({ onNext }) {
     });
   };
 
-  const yesMessages = ["Idhar aao! 😄","Pakad lo! 🎯","Almost! 💚","Ek aur baar! 😜","Last chance... 🫣"];
-  const noMessages  = ["Nahi nahi! 😂","Bhaag gaya! 🙈","Itni der se... 😅","Haha pakad lo! 😜","Last chance! 🫣"];
+  const yesMessages = ["Come to my heart! 😄","Catch this love! 🎯","Almost there, my love! 💚","One more time... 😜","Last chance, my everything! 🫣"];
+  const noMessages  = ["Don't run from love! 😂","You can't escape! 🙈","My heart waits... 😅","Haha catch my soul! 😜","Final call! 🫣"];
 
   return (
     <div style={{ ...S.screen, overflowY:"hidden" }}>
@@ -528,16 +527,14 @@ function ScreenGiftQuestion({ onNext }) {
       <div style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"0 24px", gap:"clamp(18px,4vh,32px)", position:"relative", zIndex:1 }}>
         <div style={{ fontSize:"clamp(52px,16vw,80px)" }}>🎁</div>
         <p style={{ ...S.bodyText, textAlign:"center", fontSize:"clamp(17px,5vw,22px)", margin:0 }}>
-          Do you want your gift?
+          My love, do you want your gift?
         </p>
         <p style={{ color:"#ffffff66", fontSize:"clamp(12px,3.5vw,14px)", margin:0, textAlign:"center" }}>
           {yesCount > 0 && !missed ? yesMessages[Math.min(yesCount-1, 4)] :
-           noCount > 0 && !missed ? noMessages[Math.min(noCount-1, 4)] : "Choose wisely... 👀"}
+           noCount > 0 && !missed ? noMessages[Math.min(noCount-1, 4)] : "Every tap brings you closer to my heart 👀"}
         </p>
 
-        {/* Button arena */}
         <div style={{ position:"relative", width:"100%", height:180, overflow:"visible" }}>
-          {/* YES button */}
           {!yesMissed && (
             <button onClick={handleYes} style={{
               position:"absolute",
@@ -552,7 +549,6 @@ function ScreenGiftQuestion({ onNext }) {
             }}>Yes! 🎉</button>
           )}
 
-          {/* NO button */}
           {!missed ? (
             <button onClick={handleNo} style={{
               position:"absolute",
@@ -570,25 +566,22 @@ function ScreenGiftQuestion({ onNext }) {
               transform:"translate(calc(10% + 0px), -50%)",
               color:"#ffffff55", fontSize:"clamp(11px,3vw,13px)",
               fontStyle:"italic", whiteSpace:"nowrap",
-            }}>You miss the golden opportunity 🥲</p>
+            }}>You can't say no to destiny, my love 🥲</p>
           )}
         </div>
       </div>
-      <style>{`
-        @keyframes fadeInDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
-      `}</style>
     </div>
   );
 }
 
-// ── Gift boxes screen ─────────────────────────────────────────────
+// ── Gift boxes screen (romantic wishes inside) ────────────────────
 function ScreenGifts() {
   const [opened, setOpened] = useState([false, false, false, false]);
   const gifts = [
-    { emoji:"🗺️", title:"Nepal Trip ✈️", desc:"Silver wish — your dream trip to Nepal! Mountains, monasteries, magic. 🏔️", color:"#60a5fa", glow:"#3b82f6" },
-    { emoji:"👑", title:"Golden Memory", desc:"A golden keepsake of our most precious moments together. 💛", color:"#fbbf24", glow:"#f59e0b" },
-    { emoji:"💎", title:"Special Surprise", desc:"Something truly unique, handpicked just for you with all my love. 💝", color:"#c084fc", glow:"#9333ea" },
-    { emoji:"🌸", title:"Endless Love", desc:"My promise — to celebrate you every single day, not just today. 🌹", color:"#f472b6", glow:"#ec4899" },
+    { emoji:"🗺️", title:"Nepal Dream ✈️", desc:"My promise — our journey to Nepal! Mountains, monasteries, and endless romance. Just you and me, creating memories. 🏔️", color:"#60a5fa", glow:"#3b82f6" },
+    { emoji:"👑", title:"Queen's Keepsake", desc:"A golden memory etched in time — our most precious moments, forever sealed with my devotion. 💛", color:"#fbbf24", glow:"#f59e0b" },
+    { emoji:"💎", title:"Surprise of the Soul", desc:"Something extraordinary, handpicked with every beat of my heart, just for you, my everything. 💝", color:"#c084fc", glow:"#9333ea" },
+    { emoji:"🌸", title:"Endless Devotion", desc:"My sacred vow — to celebrate you every sunrise, every sunset, every breath of my life. 🌹", color:"#f472b6", glow:"#ec4899" },
   ];
 
   return (
@@ -596,7 +589,7 @@ function ScreenGifts() {
       <Particles count={30} />
       <div style={{ position:"relative", zIndex:1, padding:"clamp(20px,4vh,32px) clamp(14px,4vw,24px) clamp(24px,4vh,36px)" }}>
         <p style={{ ...S.bodyText, textAlign:"center", fontSize:"clamp(16px,4.5vw,20px)", marginBottom:"clamp(14px,3vh,24px)" }}>
-          🎁 Tap each box to unwrap!
+          🎁 Tap each box — each one holds a piece of my heart for you!
         </p>
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"clamp(10px,3vw,16px)" }}>
           {gifts.map((g, i) => (
@@ -637,7 +630,7 @@ function ScreenGifts() {
 }
 
 function BirthdayBanner() {
-  const text = "HAPPY BIRTHDAY";
+  const text = "HAPPY BIRTHDAY MY WIFE";
   const colors = ["#ef4444","#f97316","#eab308","#22c55e","#3b82f6","#8b5cf6"];
   return (
     <div style={{ textAlign:"center", padding:"clamp(4px,1vh,8px) 0 0", letterSpacing:"clamp(2px,1vw,5px)", fontSize:"clamp(13px,4vw,19px)", fontWeight:700, flexShrink:0 }}>
@@ -708,7 +701,6 @@ export default function App() {
   const startedRef = useRef(false);
 
   const next = () => {
-    // Auto-start song on first interaction
     if (!startedRef.current) {
       startedRef.current = true;
       play();
