@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import ak from "./assets/ak.jpeg"
 
 const BIRTHDAY_DATE = new Date("2026-05-25T00:00:00");
 
@@ -203,6 +204,90 @@ function Btn({ onClick, children, style={} }) {
   );
 }
 
+// ── Romantic Image Component for First Page ─────────────────────────
+// 👇 APNI IMAGE YAHAN DALEN 👇
+// Replace the image URL below with your own photo URL
+// Aap yahan apni aur apni wife ki photo ka URL lagayein
+function RomanticImage() {
+  // 👇 IMAGE URL CHANGE KAREIN - YAHAN APNI PHOTO KA LINK LAGAYEIN 👇
+  const YOUR_IMAGE_URL = ak; // <-- Is URL ko apni photo se replace karein
+  
+  // Agar aapke paas image file hai aur React mein local image use karni hai to:
+  // import MyImage from "./your-photo.jpg";  (ye line file ke top pe likhein)
+  // const YOUR_IMAGE_URL = MyImage;
+  
+  return (
+    <div style={{
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      marginBottom: "clamp(16px, 4vh, 28px)",
+      animation: "floatHeart 3s ease-in-out infinite",
+    }}>
+      <div style={{
+        position: "relative",
+        width: "clamp(130px, 35vw, 200px)",
+        height: "clamp(130px, 35vw, 200px)",
+        borderRadius: "50%",
+        background: "linear-gradient(135deg, #ec4899, #8b5cf6)",
+        padding: "4px",
+        boxShadow: "0 0 40px rgba(236, 72, 153, 0.5), 0 0 20px rgba(139, 92, 246, 0.3)",
+      }}>
+        <img 
+          src={YOUR_IMAGE_URL}
+          alt="Neelam and my love 💕"
+          style={{
+            width: "100%",
+            height: "100%",
+            borderRadius: "50%",
+            objectFit: "cover",
+            border: "3px solid rgba(255,255,255,0.4)",
+          }}
+          onError={(e) => {
+            // Agar image load nahi hoti to fallback emoji dikhega
+            e.target.style.display = "none";
+            e.target.parentElement.style.background = "linear-gradient(135deg, #ec4899, #8b5cf6)";
+            e.target.parentElement.innerHTML = '<span style="font-size: clamp(60px, 16vw, 90px); display: flex; align-items: center; justify-content: center; height: 100%;">💕</span>';
+          }}
+        />
+        <div style={{
+          position: "absolute",
+          top: "-8px",
+          right: "-8px",
+          fontSize: "clamp(24px, 6vw, 36px)",
+          animation: "sparkle 1.5s ease-in-out infinite",
+        }}>✨</div>
+        <div style={{
+          position: "absolute",
+          bottom: "-8px",
+          left: "-8px",
+          fontSize: "clamp(20px, 5vw, 30px)",
+          animation: "sparkle 1.5s ease-in-out infinite 0.5s",
+        }}>💫</div>
+        <div style={{
+          position: "absolute",
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+          fontSize: "clamp(40px, 10vw, 60px)",
+          opacity: 0.15,
+          pointerEvents: "none",
+        }}>❤️</div>
+      </div>
+      <style>{`
+        @keyframes floatHeart {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-12px); }
+        }
+        @keyframes sparkle {
+          0%, 100% { opacity: 0.6; transform: scale(1); }
+          50% { opacity: 1; transform: scale(1.2); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
 // ── Screens with Romantic Words for Neelam Chaudhary ───────────────────
 
 function ScreenCountdown({ onNext }) {
@@ -211,10 +296,11 @@ function ScreenCountdown({ onNext }) {
     <div style={S.screen}>
       <div style={{ flex:1 }} />
       <div style={{ textAlign:"center", padding:"0 clamp(16px,6vw,40px)" }}>
-        <p style={S.label}>MY HEART COUNT EVERY MOMENT UNTIL I CELEBRATE YOU</p>
+        <RomanticImage />
+        <p style={S.label}>❤️ MY HEART COUNTS EVERY MOMENT UNTIL I CELEBRATE YOU ❤️</p>
         <h1 style={S.name}>Neelam<br/>Chaudhary</h1>
         <div style={{ width:60, height:2, background:"#ffffff44", margin:"clamp(14px,3vh,26px) auto" }} />
-        <p style={{ ...S.label, marginBottom:"clamp(10px,2vh,18px)" }}>THE MAGIC OF YOUR LOVE BEGINS IN</p>
+        <p style={{ ...S.label, marginBottom:"clamp(10px,2vh,18px)" }}>✨ THE MAGIC OF YOUR LOVE BEGINS IN ✨</p>
         <div style={{ display:"flex", gap:"clamp(6px,2vw,14px)", justifyContent:"center", alignItems:"flex-start" }}>
           {[["DAYS", time.days],["HRS", time.hrs],["MIN", time.min]].map(([l,v],i) => (
             <div key={i} style={{ textAlign:"center" }}>
@@ -226,7 +312,7 @@ function ScreenCountdown({ onNext }) {
         </div>
       </div>
       <div style={{ flex:1 }} />
-      <Btn onClick={onNext}>Can't wait? Peek now 👀</Btn>
+      <Btn onClick={onNext}>💖 Can't wait? Peek now 💖</Btn>
     </div>
   );
 }
@@ -238,7 +324,7 @@ function ScreenBond({ onNext }) {
       <div style={{ textAlign:"center", padding:"0 clamp(16px,6vw,40px)" }}>
         <Bunny size={80} />
         <p style={{ ...S.bodyText, marginTop:"clamp(16px,3vh,28px)" }}>
-          Our story in three heartbeats —<br/>
+          💕 Our story in three heartbeats 💕<br/>
           <strong style={{ color:"#f9a8d4" }}>Sweet like honey, Loyal like the moon, &amp; My Forever Rock</strong>
         </p>
       </div>
@@ -254,9 +340,9 @@ function ScreenHappyBirthday({ onNext }) {
     <div style={S.screen}>
       <div style={{ flex:1 }} />
       <div style={{ textAlign:"center", padding:"0 clamp(16px,6vw,40px)" }}>
-        <div style={{ fontSize:"clamp(60px,18vw,100px)", lineHeight:1 }}>🎉</div>
+        <div style={{ fontSize:"clamp(60px,18vw,100px)", lineHeight:1 }}>🎉💖🎉</div>
         <p style={{ ...S.bodyText, marginTop:"clamp(14px,3vh,24px)", fontSize:"clamp(18px,5.5vw,26px)" }}>
-          Happy Birthday, My Love<br/>
+          Happy Birthday, My Love 💕<br/>
           <span style={{ color:"#f9a8d4", fontStyle:"italic" }}>Neelam Chaudhary!</span>
         </p>
       </div>
@@ -274,7 +360,7 @@ function ScreenSpecial({ onNext }) {
       <div style={{ textAlign:"center", padding:"0 clamp(16px,6vw,40px)" }}>
         <Bunny size={80} />
         <p style={{ ...S.bodyText, marginTop:"clamp(14px,3vh,24px)" }}>
-          I built something magical from my soul<br/>just for you, my queen...
+          💝 I built something magical from my soul<br/>just for you, my queen... 💝
         </p>
       </div>
       <div style={{ flex:1 }} />
@@ -288,7 +374,7 @@ function ScreenLights({ onNext }) {
   return (
     <div style={S.screen}>
       <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center" }}>
-        <p style={{ ...S.bodyText, textAlign:"center", padding:"0 24px" }}>Let's Celebrate the Light of My Life! 🎊</p>
+        <p style={{ ...S.bodyText, textAlign:"center", padding:"0 24px" }}>✨ Let's Celebrate the Light of My Life! ✨ 🎊</p>
       </div>
       <Btn onClick={onNext}>Turn On the Lights 💡</Btn>
     </div>
@@ -421,7 +507,7 @@ function ScreenEnvelope({ onNext }) {
     <div style={S.screen}>
       <div style={{ flex:1 }} />
       <div style={{ textAlign:"center", padding:"0 clamp(16px,6vw,40px)" }}>
-        <p style={{ ...S.bodyText, marginBottom:"clamp(20px,4vh,36px)" }}>A Whisper From My Heart to Yours 💝</p>
+        <p style={{ ...S.bodyText, marginBottom:"clamp(20px,4vh,36px)" }}>💌 A Whisper From My Heart to Yours 💌</p>
         <div
           onClick={() => { setOpen(true); setTimeout(onNext, 700); }}
           style={{
